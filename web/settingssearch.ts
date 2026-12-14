@@ -463,9 +463,15 @@ export function searchSettings(q: string, rows: Row[], limit = 40): SettingsHit[
 export function markParts(label: string, q: string): [string, boolean][] {
   const typed = wordsOf(q).filter((t) => t.length > 0);
   if (!typed.length) return [[label, false]];
-  const f = fold(label);
-  // fold() keeps one character per character for the labels we have (accents drop to their letter); if not, mark nothing
-  if (f.length !== label.length) return [[label, false]];
+  // fold() can drop characters (quotes) or change their count (accents), so fold one character at a time and
+  // remember which label character each folded character came from; matches then mark the label itself.
+  let f = "";
+  const at: number[] = [];
+  for (let i = 0; i < label.length; i++) {
+    const c = fold(label[i]);
+    f += c;
+    for (let k = 0; k < c.length; k++) at.push(i);
+  }
   const on = new Array<boolean>(label.length).fill(false);
   for (const t of typed) {
     let i = f.indexOf(t);
@@ -476,7 +482,7 @@ export function markParts(label: string, q: string): [string, boolean][] {
         break;
       }
     }
-    if (i >= 0) for (let k = i; k < i + t.length; k++) on[k] = true;
+    if (i >= 0) for (let k = i; k < i + t.length; k++) on[at[k]] = true;
   }
   const parts: [string, boolean][] = [];
   for (let i = 0; i < label.length; i++) {

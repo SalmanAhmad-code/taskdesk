@@ -106,6 +106,23 @@ test("markParts marks what was typed, at a word's start first", () => {
   assert.deepEqual(markParts("Show Bots", ""), [["Show Bots", false]]);
 });
 
+test("markParts marks labels with quotes, which fold() drops", () => {
+  assert.deepEqual(markParts("Task names in the app's language", "language"), [
+    ["Task names in the app's ", false],
+    ["language", true],
+  ]);
+  assert.deepEqual(markParts("Sites with “Sign in with Google”", "google"), [
+    ["Sites with “Sign in with ", false],
+    ["Google", true],
+    ["”", false],
+  ]);
+  assert.deepEqual(markParts("Agent's folder for this chat", "folder"), [
+    ["Agent's ", false],
+    ["folder", true],
+    [" for this chat", false],
+  ]);
+});
+
 test("every fixed label of a settings row in web/ is in the index", () => {
   const known = new Set(SETTINGS_INDEX.flatMap((e) => [e.label, e.find ?? ""]));
   // Placeholders and lines that only show a state, not a setting.
